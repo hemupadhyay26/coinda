@@ -9,26 +9,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coinda">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
 <!-- Pixelify Sans has letters only here: its 5 and 8 look alike, so amounts use a plain font. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&amp;text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!?.&amp;display=swap">
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;text=0123456789,&amp;display=swap">
 </head>
 <body>
-<div id="app">
-<header id="top"></header>
-<main id="view"></main>
-</div>
-<nav id="tabs" class="glass" aria-label="Main"></nav>
-<div id="toast" class="glass thick" role="status" hidden></div>
-<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
-<input id="file" type="file" accept=".json,application/json" hidden aria-label="Backup file">
+<div id="root"></div>
 <noscript>This app needs JavaScript turned on.</noscript>
-<script src="art.js"></script>
-<script src="app.js"></script>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

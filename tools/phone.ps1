@@ -1,7 +1,7 @@
-# Lets phones on the same Wi-Fi open the app for testing. Shares only the app folder, read only.
+# Lets phones on the same Wi-Fi open the app for testing. Shares only the built app in dist/, read only. Run npm run build first.
 # Press Ctrl+C to stop.
 param([string]$Bind = '0.0.0.0', [int]$Port = 8125)
-$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\app').Replace('Microsoft.PowerShell.Core\FileSystem::', ''))
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist').Replace('Microsoft.PowerShell.Core\FileSystem::', ''))
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.png' = 'image/png'; '.webmanifest' = 'application/manifest+json' }
 $server = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Parse($Bind)), $Port
 $server.Start()

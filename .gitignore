@@ -1,6 +1,30 @@
-__pycache__/
+# Downloaded packages and built files
 node_modules/
-.wrangler/
-.claude/
-.env*
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Secrets and settings for one computer
+.env
+.env.*
+!.env.example
 .dev.vars*
+*.local
+.wrangler/
+
+# Logs
+*.log
+
+# Editors, tools and operating systems
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+*:Zone.Identifier
+
+# Python
+__pycache__/
+*.pyc
