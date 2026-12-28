@@ -1,8 +1,7 @@
+import { AmountBar } from '../components/AmountBar';
 import { Progress } from '../components/Progress';
-import { GOAL, MIX, VALUES, noteOf, rs, type Box } from '../lib/box';
+import { GOAL, VALUES, noteOf, rs, type Box } from '../lib/box';
 import { dayNo } from '../lib/dates';
-
-const AMOUNTS = [0, ...MIX.map(([value]) => value)];
 
 interface Props {
   box: Box;
@@ -37,13 +36,7 @@ export function BoxView({ box, today, filter, onFilter, onSquare, onStart, onUnd
     <div className="wrap">
       <Progress saves={saves} />
       <h2>{saves.some((s) => s.date === today) ? 'All done for today' : 'What goes in today?'}</h2>
-      <div className="filters glass">
-        <div role="group" aria-label="Show amount">
-          {AMOUNTS.map((amount) => (
-            <button key={amount} aria-pressed={amount === filter} onClick={() => onFilter(amount)}>{amount ? rs(amount) : 'All'}</button>
-          ))}
-        </div>
-      </div>
+      <AmountBar amount={filter} onChange={onFilter} />
       <div className="grid">
         {VALUES.map((value, i) => {
           if (filter && value !== filter) return null;

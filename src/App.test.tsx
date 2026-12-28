@@ -32,6 +32,17 @@ describe('Coinda', () => {
     expect(stored().box.saves).toEqual([]);
   });
 
+  it('shows only the squares of the picked amount', async () => {
+    const user = userEvent.setup();
+    put({ start: today(), saves: [] });
+    render(<App />);
+    await user.click(button('₹1,500'));
+    const shown = [...document.querySelectorAll('.cell')].map((cell) => cell.textContent);
+    expect(shown).toEqual(Array(26).fill('₹1,500'));
+    await user.click(button('All'));
+    expect(document.querySelectorAll('.cell')).toHaveLength(100);
+  });
+
   it('changes nothing when the pop-up is dismissed', async () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [] });
