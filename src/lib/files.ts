@@ -1,13 +1,15 @@
 import type { Data } from './box';
 import { dayNo, today, ymd } from './dates';
 
+type Given = 'shared' | 'saved' | false;
+
 /** Shares the file on a phone, or downloads it. Returns false if the person cancelled. */
-async function giveFile(name: string, type: string, text: string): Promise<boolean> {
-  const file = new File([text], name, { type });
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+async function giveFile(name: string, type: string, content: BlobPart, share = true): Promise<Given> {
+  const file = new File([content], name, { type });
+  if (share && matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
-      return true;
+      return 'shared';
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return false;
     }
@@ -19,10 +21,12 @@ async function giveFile(name: string, type: string, text: string): Promise<boole
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  return true;
+  return 'saved';
 }
 
 export const giveBackup = (data: Data) => giveFile(`coinda-${today()}.json`, 'application/json', JSON.stringify(data));
+
+export const givePicture = (picture: Blob, share: boolean) => giveFile('coinda-box-full.png', 'image/png', picture, share);
 
 /** A calendar file with a daily reminder until day 100. time is "HH:MM". */
 export function reminderFile(time: string, start: string | null, now = new Date()): string {
