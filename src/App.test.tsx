@@ -1,10 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { VALUES } from './lib/box';
+import { chime } from './lib/chime';
 import { today } from './lib/dates';
 import { KEY } from './lib/storage';
+
+vi.mock('./lib/chime', () => ({ chime: vi.fn() }));
+beforeEach(() => vi.mocked(chime).mockClear());
 
 const stored = () => JSON.parse(localStorage.getItem(KEY)!);
 const button = (name: string) => screen.getByRole('button', { name });
@@ -22,7 +26,9 @@ describe('Coinda', () => {
     expect(document.querySelectorAll('.cell')).toHaveLength(100);
 
     await user.click(square(0));
+    expect(chime).not.toHaveBeenCalled();
     await user.click(button('Yes, I Put It In'));
+    expect(chime).toHaveBeenCalledTimes(1);
     expect(total()).toBe('₹' + VALUES[0].toLocaleString('en-IN'));
     expect(stored().box.saves).toMatchObject([{ i: 0, date: today() }]);
     expect(screen.getByText('All done for today')).toBeTruthy();
@@ -30,6 +36,7 @@ describe('Coinda', () => {
     await user.click(button('Undo'));
     expect(total()).toBe('₹0');
     expect(stored().box.saves).toEqual([]);
+    expect(chime).toHaveBeenCalledTimes(1); // silent when taking money out
   });
 
   it('shows only the squares of the picked amount', async () => {
