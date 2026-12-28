@@ -13,7 +13,6 @@ export const dayNo = (start: string, date: string) => Math.max(1, Math.round((ut
 
 const format = (date: string, options: Intl.DateTimeFormatOptions) => new Date(date + 'T00:00').toLocaleDateString('en-IN', options);
 export const nice = (date: string) => format(date, { weekday: 'short', day: 'numeric', month: 'short' });
-export const longDate = (date: string) => format(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function timeName(hour: number): TimeOfDay {
   if (hour < 5 || hour >= 20) return 'night';

@@ -30,7 +30,7 @@ export function App() {
   const [fed, setFed] = useState(0); // amount just put in, while Coinda celebrates it
   const { now, refresh } = useNow();
   const picker = useRef<HTMLInputElement>(null);
-  const { box, past } = data;
+  const { box } = data;
 
   const hideToast = useCallback(() => { setMessage(null); setFed(0); }, []);
   const toast = (text: string, undo?: () => void) => setMessage({ text, undo });
@@ -118,13 +118,10 @@ export function App() {
   // ---------- Starting and restarting ----------
   function startBox() {
     const before = data;
-    const saves = box?.saves ?? [];
-    const last = saves.at(-1);
-    const finished = box && last ? [{ start: box.start, end: last.date, total: sum(saves), n: saves.length }] : [];
-    if (!commit({ v: 1, box: { start: today(), saves: [] }, past: [...finished, ...past] })) return;
+    if (!commit({ v: 1, box: { start: today(), saves: [] }, past: [] })) return;
     setFilter(0);
     goTo('box');
-    if (finished.length) toast('New box started', () => { if (commit(before)) hideToast(); });
+    if (before.box?.saves.length) toast('New box started', () => { if (commit(before)) hideToast(); });
   }
 
   function askRestart() {
@@ -139,7 +136,7 @@ export function App() {
             <Icon d={ARROW} width="24" height="28" viewBox="0 0 6 7" />
             <div className="px">After, day 1<b>{rs(0)}</b></div>
           </div>
-          <p>This box’s total is kept in History, under Earlier boxes. Your real cash stays where it is.</p>
+          <p>This clears your squares and History. Your real cash stays where it is.</p>
         </>
       ),
       yes: 'Yes, Start Again', onYes: startBox, no: 'Keep Going', careful: true,
@@ -161,7 +158,7 @@ export function App() {
       setTab('box');
       toast('Backup restored');
     };
-    if (!box && !past.length) return restore();
+    if (!box) return restore();
     const inside = backup.box ? `${rs(sum(backup.box.saves))} in ${backup.box.saves.length} squares` : 'no open box';
     setSheet({
       title: 'Replace what is here?',
@@ -193,10 +190,10 @@ export function App() {
   function view() {
     if (!box) return <Welcome broken={broken} onStart={startBox} onImport={importBackup} onInstallHelp={installHelp} />;
     const day = ymd(now);
-    if (tab === 'history') return <HistoryView box={box} past={past} today={day} onRestart={askRestart} />;
+    if (tab === 'history') return <HistoryView box={box} today={day} onRestart={askRestart} />;
     if (tab === 'settings') return <SettingsView onReminder={(time) => void addReminder(time)} onExport={() => void exportBackup()} onImport={importBackup} />;
     return (
-      <BoxView box={box} today={day} filter={filter} onFilter={setFilter} onSquare={openSquare} onStart={startBox}
+      <BoxView box={box} today={day} filter={filter} onFilter={setFilter} onSquare={openSquare} onStart={askRestart}
         onUndoLast={() => { const last = box.saves.at(-1); if (last) takeOut(last.i, data); }} />
     );
   }

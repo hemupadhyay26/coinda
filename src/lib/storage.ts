@@ -1,4 +1,4 @@
-import type { Box, Data, PastBox } from './box';
+import type { Box, Data } from './box';
 
 // The record lives only on this phone. Never change this key: people would lose their record.
 export const KEY = 'coinda.v1';
@@ -23,20 +23,12 @@ function cleanBox(x: unknown): Box | null {
   return { start: x.start, saves };
 }
 
-function cleanPast(x: unknown): PastBox | null {
-  if (!isObject(x) || !isDate(x.start) || !isDate(x.end) || typeof x.total !== 'number' || !Number.isFinite(x.total)) return null;
-  const past = { start: x.start, end: x.end, total: x.total };
-  return isWhole(x.n, 1, 100) ? { ...past, n: x.n } : past;
-}
-
 /** Returns the record if every part of it makes sense, otherwise null. */
 export function clean(x: unknown): Data | null {
-  if (!isObject(x) || x.v !== 1 || !Array.isArray(x.past)) return null;
+  if (!isObject(x) || x.v !== 1) return null;
   const box = x.box ? cleanBox(x.box) : null;
   if (x.box && !box) return null;
-  const past = (x.past as unknown[]).map(cleanPast);
-  if (past.some((p) => p === null)) return null;
-  return { v: 1, box, past: past as PastBox[] };
+  return { v: 1, box, past: [] };
 }
 
 export function parse(text: string): Data | null {
@@ -49,7 +41,10 @@ export function load(): { data: Data; broken: boolean } {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { data: EMPTY, broken: false };
     const data = parse(raw);
-    if (data) return { data, broken: false };
+    if (data) {
+      if (raw !== JSON.stringify(data)) save(data); // clears earlier boxes kept by older versions
+      return { data, broken: false };
+    }
     localStorage.setItem(KEY + '.damaged', raw);
   } catch { /* storage is blocked: treated as unreadable */ }
   return { data: EMPTY, broken: true };

@@ -10,7 +10,7 @@ const stored = () => JSON.parse(localStorage.getItem(KEY)!);
 const button = (name: string) => screen.getByRole('button', { name });
 const total = () => screen.getByRole('heading', { level: 1 }).getAttribute('aria-label');
 const square = (i: number) => document.querySelector<HTMLElement>(`[data-i="${i}"]`)!;
-const put = (box: object, past: object[] = []) => localStorage.setItem(KEY, JSON.stringify({ v: 1, box, past }));
+const put = (box: object) => localStorage.setItem(KEY, JSON.stringify({ v: 1, box, past: [] }));
 
 describe('Coinda', () => {
   it('starts a box, puts money in and undoes it', async () => {
@@ -61,7 +61,7 @@ describe('Coinda', () => {
     expect(stored().box.saves.map((s: { i: number }) => s.i)).toEqual([8]);
   });
 
-  it('asks before restarting, keeps the old total, and can undo', async () => {
+  it('asks before restarting, starts with an empty History, and can undo', async () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [{ i: 0, date: today(), h: 9 }] });
     render(<App />);
@@ -72,17 +72,28 @@ describe('Coinda', () => {
 
     await user.click(button('Start Again'));
     await user.click(button('Yes, Start Again'));
-    expect(stored()).toMatchObject({ box: { saves: [] }, past: [{ total: VALUES[0], n: 1 }] });
+    expect(stored()).toEqual({ v: 1, box: { start: today(), saves: [] }, past: [] });
     await user.click(button('Undo'));
-    expect(stored()).toMatchObject({ box: { saves: [{ i: 0 }] }, past: [] });
+    expect(stored()).toMatchObject({ box: { saves: [{ i: 0 }] } });
+
+    await user.click(button('History'));
+    await user.click(button('Start Again'));
+    await user.click(button('Yes, Start Again'));
+    await user.click(button('History'));
+    expect(screen.getByText(/^Nothing yet/)).toBeTruthy();
+    expect(screen.queryByText('Earlier boxes')).toBeNull();
   });
 
-  it('celebrates a full box', () => {
+  it('celebrates a full box, and asks before clearing it', async () => {
+    const user = userEvent.setup();
     put({ start: today(), saves: VALUES.map((_, i) => ({ i, date: today(), h: 9 })) });
     render(<App />);
     expect(total()).toBe('₹1,00,000');
     expect(screen.getByText('We did it!')).toBeTruthy();
-    expect(button('Start New Box')).toBeTruthy();
+    await user.click(button('Start New Box'));
+    expect(stored().box.saves).toHaveLength(100);
+    await user.click(button('Yes, Start Again'));
+    expect(stored().box.saves).toEqual([]);
   });
 
   it('restores a backup and refuses other files', async () => {
