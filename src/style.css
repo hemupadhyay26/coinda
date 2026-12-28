@@ -9,7 +9,8 @@
 [data-time=night]         { --sky:#56627f; --hill:#4a5571; --cloud:#5f6b87; --leaf:#4f6b58; --leafdk:#3a5043; --main:#98523f; --gold:#cda962; --ink:#eeeaf4; --edge:#7f86a0; --page:#1f2230; --shine:#4a5068; --note100:#4a4363; --note200:#5f5236; --note500:#3a5548; --sun:#e2845f; --moon:#f3ecd2; }
 
 :root {
-  --stick: #cba679; --stickdk: #8a6444;
+  --glide: cubic-bezier(.22, .9, .3, 1);
+  --stick: #cba679; --stickdk: #8a6444; --pick: #f2c14e; --pickdk: #c08a2b; --pickink: #35270f;
   --coin100: #c9ccd6; --coin200: #d6a27c; --coin500: #e8c060;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -61,10 +62,10 @@ svg { display: block; }
 #say { position: absolute; left: 50%; top: calc(119px + var(--safe-top)); transform: translateX(-50%); padding: 5px 14px; font: 600 1.1875rem/1.35 var(--pixel); white-space: nowrap; }
 .buddy { position: absolute; left: 50%; bottom: 46px; width: 192px; height: 192px; margin-left: -96px; }
 .buddy svg { position: absolute; inset: 0; }
-#panda { transition: transform .6s steps(4); }
-.party .buddy { animation: hop .5s steps(2) 4; }
+#panda { transition: transform .6s var(--glide); }
+.party .buddy { animation: hop .5s ease-in-out 4; }
 #coins { position: absolute; left: 50%; top: calc(130px + var(--safe-top)); margin-left: -150px; visibility: hidden; }
-.party #coins { visibility: visible; animation: pop .5s steps(5); }
+.party #coins { visibility: visible; animation: pop .5s var(--glide); }
 .sun, .moon { transition: transform 1.2s ease-in-out; }
 .moon { transform: translate(76px, 95px); }
 .stars { opacity: 0; transition: opacity 1.2s; }
@@ -95,14 +96,14 @@ svg { display: block; }
 .amounts { --side: max(19px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); position: sticky; top: 0; z-index: 2; margin: 4px calc(-1 * var(--side)) 20px; padding-top: calc(4px + var(--safe-top)); background: var(--page); box-shadow: 0 10px 10px -8px rgba(20, 18, 30, .35); }
 .amounts > div { display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); padding-top: 8px; overflow-x: auto; scrollbar-width: none; }
 .amounts button { position: relative; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.amounts button > .icon { position: relative; z-index: 1; margin-bottom: -1px; transition: transform .2s steps(2); }
+.amounts button > .icon { position: relative; z-index: 1; margin-bottom: -1px; transition: transform .2s var(--glide); }
 .amounts .joint { position: relative; align-self: stretch; padding: 1px 4px 0; min-height: 36px; display: grid; place-content: center; font-size: .8125rem; font-weight: 700; letter-spacing: -.4px;
   background: linear-gradient(var(--stickdk) 3px, color-mix(in srgb, var(--stick) 70%, #fff) 3px 6px, var(--stick) 6px calc(100% - 7px), color-mix(in srgb, var(--stick) 78%, var(--stickdk)) calc(100% - 7px) calc(100% - 3px), var(--stickdk) calc(100% - 3px)); }
 /* the ring between two joints */
 .amounts button + button .joint::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 -2px; width: 4px; background: var(--stickdk); }
 .amounts .leaf { position: absolute; left: -9px; bottom: 35px; }
 .amounts [aria-pressed=true] .icon { transform: translateY(-4px); }
-.amounts [aria-pressed=true] .joint { background: var(--ink); color: var(--page); }
+.amounts [aria-pressed=true] .joint { color: var(--pickink); background: linear-gradient(var(--pickdk) 3px, color-mix(in srgb, var(--pick) 60%, #fff) 3px 6px, var(--pick) 6px calc(100% - 7px), color-mix(in srgb, var(--pick) 70%, var(--pickdk)) calc(100% - 7px) calc(100% - 3px), var(--pickdk) calc(100% - 3px)); }
 .amounts :focus-visible { outline-offset: -3px; }
 .tower { display: flex; flex-direction: column-reverse; width: 30px; }
 .tower .lean { margin-left: 2px; }
@@ -166,7 +167,10 @@ input[type=time] { min-height: 48px; width: calc(100% - 6px); padding: 0 16px; b
 #toast button { min-height: 44px; padding: 0 14px; font-weight: 700; text-decoration: underline; }
 
 dialog { position: fixed; inset: auto 0 calc(8px + var(--safe-bottom)); width: min(480px, calc(100% - 16px)); max-width: none; max-height: none; margin: 0 auto; padding: 76px 0 0; border: 0; background: none; color: var(--ink); overflow: visible; }
-dialog[open] { animation: pop .3s steps(6); }
+/* Only moves, never blurs: a live blur is redrawn on every frame and makes phones stutter. */
+dialog[open] { animation: pop .32s var(--glide); will-change: transform; }
+dialog .pop.glass { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog[open]::backdrop { animation: fade .2s ease-out; }
 dialog::backdrop { background: rgba(20, 18, 30, .4); }
 .peek { position: absolute; top: 0; left: 50%; margin-left: -64px; height: 76px; overflow: hidden; }
 .paws { position: absolute; z-index: 1; top: 68px; left: 50%; margin-left: -64px; }
@@ -181,6 +185,7 @@ dialog::backdrop { background: rgba(20, 18, 30, .4); }
 .change svg { flex: none; }
 
 @keyframes hop { 50% { transform: translateY(-18px); } }
+@keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: translateY(60px); } }
 @media (min-width: 700px) { dialog { inset: 0; margin: auto; height: fit-content; } }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
