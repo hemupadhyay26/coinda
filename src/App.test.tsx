@@ -5,9 +5,13 @@ import { App } from './App';
 import { VALUES } from './lib/box';
 import { chime } from './lib/chime';
 import { today } from './lib/dates';
+import { givePicture } from './lib/files';
 import { KEY } from './lib/storage';
 
 vi.mock('./lib/chime', () => ({ chime: vi.fn() }));
+// The test page cannot draw. The picture itself is checked in a real browser.
+vi.mock('./lib/card', async (real) => ({ ...await real(), drawCard: vi.fn(), cardFonts: () => Promise.resolve([]), cardFile: () => Promise.resolve(new Blob(['x'], { type: 'image/png' })) }));
+vi.mock('./lib/files', async (real) => ({ ...await real(), givePicture: vi.fn(() => Promise.resolve('saved')) }));
 beforeEach(() => vi.mocked(chime).mockClear());
 
 const stored = () => JSON.parse(localStorage.getItem(KEY)!);
@@ -101,6 +105,26 @@ describe('Coinda', () => {
     expect(stored().box.saves).toHaveLength(100);
     await user.click(button('Yes, Start Again'));
     expect(stored().box.saves).toEqual([]);
+  });
+
+  it('shows the finish page after the last square, and gives the picture', async () => {
+    const user = userEvent.setup();
+    put({ start: today(), saves: VALUES.slice(1).map((_, i) => ({ i: i + 1, date: today(), h: 9 })) });
+    render(<App />);
+    await user.click(square(0));
+    await user.click(button('Yes, I Put It In'));
+    expect(document.body.classList.contains('done')).toBe(true);
+    expect(screen.getByRole('img', { name: /₹1,00,000 saved in 1 day/ })).toBeTruthy();
+
+    await user.click(button('Share'));
+    expect(givePicture).toHaveBeenLastCalledWith(expect.any(Blob), true);
+    await user.click(button('Save Picture'));
+    expect(givePicture).toHaveBeenLastCalledWith(expect.any(Blob), false);
+    await screen.findByText('Picture saved. Look in your downloads.');
+
+    await user.click(button('Undo Last Square'));
+    expect(stored().box.saves).toHaveLength(99);
+    expect(document.body.classList.contains('done')).toBe(false);
   });
 
   it('restores a backup and refuses other files', async () => {

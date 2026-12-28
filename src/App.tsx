@@ -8,11 +8,12 @@ import { Toast, type ToastMessage } from './components/Toast';
 import { VALUES, noteOf, rs, sum, type Data, type Save } from './lib/box';
 import { chime } from './lib/chime';
 import { dayNo, nice, today, ymd } from './lib/dates';
-import { giveBackup, giveReminder } from './lib/files';
+import { giveBackup, givePicture, giveReminder } from './lib/files';
 import { isApple } from './lib/install';
 import { KEY, load, parse, save } from './lib/storage';
 import { useNow } from './lib/useNow';
 import { BoxView } from './views/BoxView';
+import { FinishView } from './views/FinishView';
 import { HistoryView } from './views/HistoryView';
 import { SettingsView } from './views/SettingsView';
 import { Welcome } from './views/Welcome';
@@ -32,6 +33,7 @@ export function App() {
   const { now, refresh } = useNow();
   const picker = useRef<HTMLInputElement>(null);
   const { box } = data;
+  const finished = tab === 'box' && box?.saves.length === 100;
 
   const hideToast = useCallback(() => { setMessage(null); setFed(0); }, []);
   const toast = (text: string, undo?: () => void) => setMessage((last) => ({ id: (last?.id ?? 0) + 1, text, undo }));
@@ -43,6 +45,11 @@ export function App() {
 
   // The start page fits in one view, which needs its own layout.
   useLayoutEffect(() => { document.body.classList.toggle('start', !box); }, [box]);
+  // The finish page is one big picture, with its own sky.
+  useLayoutEffect(() => {
+    document.body.classList.toggle('done', finished);
+    if (finished) scrollTo(0, 0);
+  }, [finished]);
 
   // Stay in step with other open tabs.
   useEffect(() => {
@@ -85,9 +92,10 @@ export function App() {
     const next: Data = { ...data, box: { ...box, saves: [...box.saves, added] } };
     if (!commit(next)) return;
     void chime();
+    navigator.storage?.persist?.().catch(() => {});
+    if (next.box?.saves.length === 100) return; // the finish page has its own undo
     setFed(VALUES[i]);
     toast(`${rs(VALUES[i])} is in the box`, () => takeOut(i, next));
-    navigator.storage?.persist?.().catch(() => {});
   }
 
   function openSquare(i: number) {
@@ -173,6 +181,11 @@ export function App() {
     if (await giveBackup(data)) toast('Backup file made. Keep it somewhere safe.');
   }
 
+  async function sharePicture(picture: Blob | null, share: boolean) {
+    if (!picture) return toast('Could not make the picture. Take a screenshot instead.');
+    if (await givePicture(picture, share) === 'saved') toast('Picture saved. Look in your downloads.');
+  }
+
   async function addReminder(time: string) {
     if (!/^\d{2}:\d{2}$/.test(time)) return toast('Choose a time first');
     if (await giveReminder(time, box?.start ?? null)) toast('Open the file to add it to your calendar.');
@@ -194,10 +207,13 @@ export function App() {
     const day = ymd(now);
     if (tab === 'history') return <HistoryView box={box} today={day} onRestart={askRestart} />;
     if (tab === 'settings') return <SettingsView onReminder={(time) => void addReminder(time)} onExport={() => void exportBackup()} onImport={importBackup} />;
-    return (
-      <BoxView box={box} today={day} filter={filter} onFilter={setFilter} onSquare={openSquare} onStart={askRestart}
-        onUndoLast={() => { const last = box.saves.at(-1); if (last) takeOut(last.i, data); }} />
-    );
+    if (finished) {
+      return (
+        <FinishView box={box} onPicture={(picture, share) => void sharePicture(picture, share)} onStart={askRestart}
+          onUndoLast={() => { const last = box.saves.at(-1); if (last) takeOut(last.i, data); }} />
+      );
+    }
+    return <BoxView box={box} today={day} filter={filter} onFilter={setFilter} onSquare={openSquare} />;
   }
 
   return (

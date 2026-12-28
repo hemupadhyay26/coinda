@@ -1,7 +1,6 @@
 import { AmountBar } from '../components/AmountBar';
 import { Progress } from '../components/Progress';
-import { GOAL, VALUES, noteOf, rs, type Box } from '../lib/box';
-import { dayNo } from '../lib/dates';
+import { VALUES, noteOf, rs, type Box } from '../lib/box';
 
 interface Props {
   box: Box;
@@ -10,27 +9,10 @@ interface Props {
   filter: number;
   onFilter: (amount: number) => void;
   onSquare: (i: number) => void;
-  onStart: () => void;
-  onUndoLast: () => void;
 }
 
-export function BoxView({ box, today, filter, onFilter, onSquare, onStart, onUndoLast }: Props) {
+export function BoxView({ box, today, filter, onFilter, onSquare }: Props) {
   const { saves } = box;
-  const last = saves.at(-1);
-  if (last && saves.length === 100) {
-    const days = dayNo(box.start, last.date);
-    return (
-      <div className="wrap">
-        <Progress saves={saves} />
-        <div className="hero">
-          <h2>Your box is full!</h2>
-          <p>{`You filled all 100 squares and saved ${rs(GOAL)} in ${days} ${days > 1 ? 'days' : 'day'}.`}</p>
-          <button className="btn main px" onClick={onStart}>Start New Box</button>
-          <button className="quietlink" onClick={onUndoLast}>Undo Last Square</button>
-        </div>
-      </div>
-    );
-  }
   const filled = new Set(saves.map((s) => s.i));
   return (
     <div className="wrap">
