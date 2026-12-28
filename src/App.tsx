@@ -6,6 +6,7 @@ import { Sprites } from './components/Sprites';
 import { Tabs, type Tab } from './components/Tabs';
 import { Toast, type ToastMessage } from './components/Toast';
 import { VALUES, noteOf, rs, sum, type Data, type Save } from './lib/box';
+import { chime } from './lib/chime';
 import { dayNo, nice, today, ymd } from './lib/dates';
 import { giveBackup, giveReminder } from './lib/files';
 import { isApple } from './lib/install';
@@ -83,6 +84,7 @@ export function App() {
     const added: Save = { i, date: today(), h: new Date().getHours() };
     const next: Data = { ...data, box: { ...box, saves: [...box.saves, added] } };
     if (!commit(next)) return;
+    void chime();
     setFed(VALUES[i]);
     toast(`${rs(VALUES[i])} is in the box`, () => takeOut(i, next));
     navigator.storage?.persist?.().catch(() => {});
