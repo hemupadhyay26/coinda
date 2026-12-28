@@ -23,8 +23,6 @@ npm run preview      # opens the finished app, with offline use
 - `src/App.tsx` holds the record and every action. `src/views/` has the screens, `src/components/` the parts they share.
 - `src/lib/` has the squares, dates, saving on the phone, backup and reminder.
 - `src/style.css` has all app colours at the top, one set for each time of day.
-- `src/art.ts` and `public/icons/` are made from the design board by `python3 tools/art.py`.
-- `design/` has the design board files.
 
 The scene above the panda follows the clock. Everything else follows the phone's light or dark setting.
 The two pixel fonts come from Google Fonts and are kept for offline use after the first visit.

@@ -14,16 +14,20 @@ describe('the squares', () => {
 });
 
 describe('the saved record', () => {
-  const good = { v: 1, box: { start: '2026-12-28', saves: [{ i: 3, date: '2026-12-28', h: 9 }, { i: 4, date: '2026-12-29' }] }, past: [{ start: '2026-01-01', end: '2026-02-01', total: 500, n: 1 }, { start: '2025-01-01', end: '2025-02-01', total: 900 }] };
+  const good = { v: 1, box: { start: '2026-12-28', saves: [{ i: 3, date: '2026-12-28', h: 9 }, { i: 4, date: '2026-12-29' }] }, past: [] };
   it('keeps its storage key', () => expect(KEY).toBe('coinda.v1'));
-  it('is read back unchanged, old records included', () => expect(clean(good)).toEqual(good));
+  it('is read back unchanged', () => expect(clean(good)).toEqual(good));
   it.each([
     ['another version', { ...good, v: 2 }],
     ['a square that does not exist', { ...good, box: { start: '2026-12-28', saves: [{ i: 100, date: '2026-12-28' }] } }],
     ['the same square twice', { ...good, box: { start: '2026-12-28', saves: [{ i: 1, date: '2026-12-28' }, { i: 1, date: '2026-12-28' }] } }],
     ['a wrong date', { ...good, box: { start: 'yesterday', saves: [] } }],
-    ['a broken earlier box', { ...good, past: [{ start: '2026-01-01' }] }],
   ])('is refused with %s', (_, record) => expect(clean(record)).toBeNull());
+  it('drops earlier boxes saved by older versions', () => {
+    localStorage.setItem(KEY, JSON.stringify({ ...good, past: [{ start: '2026-01-01', end: '2026-02-01', total: 500, n: 1 }] }));
+    expect(load()).toEqual({ data: good, broken: false });
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(good);
+  });
   it('is refused when it is not a backup', () => expect(parse('hello')).toBeNull());
   it('keeps a copy when it cannot be read', () => {
     localStorage.setItem(KEY, '{oops');

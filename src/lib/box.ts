@@ -9,8 +9,8 @@ export const GOAL = VALUES.reduce((a, b) => a + b, 0);
 export interface Save { i: number; date: string; h?: number }
 export interface Box { start: string; saves: Save[] }
 /** A finished or restarted box. n is the number of squares filled (missing in older records). */
-export interface PastBox { start: string; end: string; total: number; n?: number }
-export interface Data { v: 1; box: Box | null; past: PastBox[] }
+/** past is always empty: earlier boxes are not kept. It stays in the record because older versions of the app cannot read one without it. */
+export interface Data { v: 1; box: Box | null; past: never[] }
 
 export const sum = (saves: Save[]) => saves.reduce((total, s) => total + VALUES[s.i], 0);
 /** The note used for an amount: 1,500 is three notes of 500. */

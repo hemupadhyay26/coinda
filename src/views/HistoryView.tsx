@@ -1,11 +1,11 @@
 import { Progress } from '../components/Progress';
 import { Stamp } from '../components/Stamp';
-import { VALUES, rs, type Box, type PastBox } from '../lib/box';
-import { dayNo, longDate, nice, timeName } from '../lib/dates';
+import { VALUES, rs, type Box } from '../lib/box';
+import { dayNo, nice, timeName } from '../lib/dates';
 
-interface Props { box: Box; past: PastBox[]; today: string; onRestart: () => void }
+interface Props { box: Box; today: string; onRestart: () => void }
 
-export function HistoryView({ box, past, today, onRestart }: Props) {
+export function HistoryView({ box, today, onRestart }: Props) {
   const { saves } = box;
   return (
     <div className="wrap">
@@ -29,22 +29,6 @@ export function HistoryView({ box, past, today, onRestart }: Props) {
         </ul>
       ) : (
         <p className="empty">Nothing yet. Fill your first square and it shows up here.</p>
-      )}
-      {past.length > 0 && (
-        <>
-          <h2>Earlier boxes</h2>
-          <ul className="list">
-            {past.map((p, k) => (
-              <li key={past.length - k}>
-                <div>
-                  {p.n !== undefined && <div className="strong">{p.n === 100 ? 'All 100 squares filled' : `${p.n} of 100 squares`}</div>}
-                  <div className="soft">{`${longDate(p.start)} to ${longDate(p.end)}`}</div>
-                </div>
-                <b>{rs(p.total)}</b>
-              </li>
-            ))}
-          </ul>
-        </>
       )}
     </div>
   );
