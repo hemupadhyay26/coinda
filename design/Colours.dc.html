@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try colours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 860px; height: 844px; display: flex; overflow: hidden; background: #ffffff; color: #1c1c1e; font-family: -apple-system, BlinkMacSystemFont, Inter, Roboto, sans-serif; font-size: 16px; line-height: 1.35">
+<div style="flex: 1; min-width: 0; box-sizing: border-box; padding: 40px 36px; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1.1">Try your colours</h1>
+<p style="margin: 0; color: #55555c">Pick a set, or tap a swatch to choose your own. The phone changes as you go.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="4">
+<button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height: 56px; border-radius: 16px; border: 2px solid {{s.ring}}; background: #ffffff; color: #1c1c1e; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer"><span style="width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box; border: 7px solid {{s.ink}}; background: {{s.main}}"></span>{{s.name}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{colours}}" as="c" hint-placeholder-count="6">
+<label style="display: flex; align-items: center; gap: 14px; min-height: 64px; border-top: 1px solid #dedee3; cursor: pointer">
+<input type="color" value="{{c.value}}" onChange="{{c.change}}" style="width: 48px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer">
+<span style="flex: 1; font-weight: 600">{{c.name}}</span>
+<span style="font-size: 15px; color: #55555c">{{c.value}}</span>
+</label>
+</sc-for>
+</div>
+</div>
+<div style="flex: none; width: 390px; height: 844px; --main: {{main}}; --ink: {{ink}}; --page: {{page}}; --note100: {{note100}}; --note200: {{note200}}; --note500: {{note500}}">
+<dc-import name="Main" start="box" hint-size="390px,844px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":860,"height":844}}'>
+const KEYS = ['main', 'ink', 'page', 'note100', 'note200', 'note500'];
+const NAMES = ['Main colour', 'Text and buttons', 'Background', '₹100 note', '₹200 note', '₹500 notes'];
+const SETS = [
+  ['Marigold', '#f9bd24', '#241a38', '#ffffff', '#ddd3f3', '#ffe29a', '#cfe0cb'],
+  ['Sky', '#7cc4f5', '#0c2742', '#ffffff', '#ddd3f3', '#ffe29a', '#cde3f2'],
+  ['Rose', '#ff9eb0', '#451126', '#ffffff', '#e3d6f5', '#ffe0a3', '#f7d3d9'],
+  ['Mint', '#6fd6b0', '#0d3329', '#ffffff', '#ddd3f3', '#ffe29a', '#c9ecdd']
+];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: SETS[0].slice(1) }; }
+  renderVals() {
+    const c = this.state.c;
+    const out = {
+      sets: SETS.map(([name, ...v]) => { const on = v.join() === c.join(); return { name, main: v[0], ink: v[1], on, ring: on ? '#1c1c1e' : '#dedee3', pick: () => this.setState({ c: v }) }; }),
+      colours: KEYS.map((k, i) => ({ name: NAMES[i], value: c[i], change: (e) => { const v = e.target.value; this.setState((s) => ({ c: s.c.map((x, j) => (j === i ? v : x)) })); } }))
+    };
+    KEYS.forEach((k, i) => { out[k] = c[i]; });
+    return out;
+  }
+}
+</script>
+</body>
+</html>
