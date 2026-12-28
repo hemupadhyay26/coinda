@@ -1,4 +1,4 @@
-"""Turns the artwork on the design board into app/art.js and the app icons.
+"""Turns the artwork on the design board into src/art.ts and the app icons.
 Run from the project folder: python3 tools/art.py  (only needed after the artwork changes)"""
 import re
 import struct
@@ -45,8 +45,8 @@ art = dict(scene=scene(one('0 0 98 86')), panda=sprite(box32[0]), box=sprite(box
            paws=small(one('0 0 32 5')), party=small(one('0 0 50 25')), face=sprite(one('0 0 12 9')), coin=small(one('0 0 14 3')), cointop=small(one('0 0 14 4')),
            leaf=small(one('0 0 6 4')), chest=small(one('0 0 13 11')), walker=small(one('-1 -1 14 11')))
 assert all(art.values())
-with open('app/art.js', 'w', encoding='utf-8', newline='\n') as f:
-    f.write("'use strict';\n// Made by tools/art.py from the design board. Do not edit by hand.\nconst ART = {\n")
+with open('src/art.ts', 'w', encoding='utf-8', newline='\n') as f:
+    f.write("// Made by tools/art.py from the design board. Do not edit by hand.\nexport const ART = {\n")
     f.write(''.join(f"  {k}: '{v}',\n" for k, v in art.items()) + '};\n')
 
 # ---------- App icon: Box buddy in the midday colours ----------
@@ -73,7 +73,7 @@ def icon(name, size, cell):
                 px[j][off + x * cell:off + (x + w) * cell] = [colour(c)] * (w * cell)
     raw = b''.join(b'\0' + bytes(v for p in row for v in p) for row in px)
     chunk = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d))
-    with open(f'app/icons/{name}.png', 'wb') as f:
+    with open(f'public/icons/{name}.png', 'wb') as f:
         f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>2I5B', size, size, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 

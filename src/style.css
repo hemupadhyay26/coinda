@@ -54,6 +54,7 @@ svg { display: block; }
 #top .words { position: absolute; left: 0; right: 0; top: calc(22px + var(--safe-top)); }
 #day { font-size: .9375rem; font-weight: 600; min-height: 1.35em; }
 #total { font: 400 clamp(22px, 8vw, 31px)/1.5 "Press Start 2P", ui-monospace, monospace; letter-spacing: -1px; padding-top: 6px; }
+.rupee { display: inline; }
 #total.name { font: 700 2.75rem/1.1 var(--pixel); letter-spacing: 0; }
 #say { position: absolute; left: 50%; top: calc(119px + var(--safe-top)); transform: translateX(-50%); padding: 5px 14px; font: 600 1.1875rem/1.35 var(--pixel); white-space: nowrap; }
 .buddy { position: absolute; left: 50%; bottom: 46px; width: 192px; height: 192px; margin-left: -96px; }
@@ -105,6 +106,7 @@ svg { display: block; }
 .list li > div:nth-last-child(2) { flex: 1; }
 .list b { font-size: 1.1875rem; white-space: nowrap; }
 .empty { margin: 8px 0 26px; }
+.strong { font-weight: 600; }
 
 /* history picture: the sky when you saved, and a tower with one coin for each note */
 .stamp { position: relative; flex: none; width: 52px; height: 52px; background: var(--sky); }

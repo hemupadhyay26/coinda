@@ -1,4 +1,4 @@
-# Every pull request is checked. Every merge to main is checked, then put online on Cloudflare Pages.
+# Pull requests are only checked. A merge to main is checked, then put online on Cloudflare Pages.
 name: Check and deploy
 
 on:
@@ -13,13 +13,24 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node tools/check.mjs
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check-build
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
 
   deploy:
     needs: check
@@ -31,12 +42,16 @@ jobs:
       group: deploy
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      # The same files that were just checked.
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Put app/ online
-        run: npx --yes wrangler@4.177.0 pages deploy app --project-name=coinda --branch=main
+      - name: Put dist/ online
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name=coinda --branch=main --commit-hash=${{ github.sha }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
