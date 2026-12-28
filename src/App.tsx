@@ -34,7 +34,7 @@ export function App() {
   const { box } = data;
 
   const hideToast = useCallback(() => { setMessage(null); setFed(0); }, []);
-  const toast = (text: string, undo?: () => void) => setMessage({ text, undo });
+  const toast = (text: string, undo?: () => void) => setMessage((last) => ({ id: (last?.id ?? 0) + 1, text, undo }));
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(hideToast, TOAST_TIME);
@@ -208,7 +208,7 @@ export function App() {
         <main id="view">{view()}</main>
       </div>
       {box && <Tabs current={tab} onChange={goTo} />}
-      <Toast message={message} />
+      <Toast message={message} time={TOAST_TIME} />
       <Sheet content={sheet} onClose={() => setSheet(null)} />
       <input ref={picker} type="file" accept=".json,application/json" hidden aria-label="Backup file" onChange={(e) => void readBackup(e)} />
     </>

@@ -163,8 +163,15 @@ input[type=time] { min-height: 48px; width: calc(100% - 6px); padding: 0 16px; b
 #tabs { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(18px + var(--safe-bottom)); width: min(330px, calc(100% - 32px)); border-radius: 32px; padding: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 #tabs button { min-height: 54px; border-radius: 28px; font-size: .8125rem; font-weight: 600; display: grid; place-content: center; justify-items: center; gap: 2px; }
 #tabs [aria-current] { background: color-mix(in srgb, var(--ink) 13%, transparent); }
-#toast { position: fixed; z-index: 3; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; bottom: calc(94px + var(--safe-bottom)); border-radius: 28px; padding: 5px 8px 5px 20px; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; }
-#toast button { min-height: 44px; padding: 0 14px; font-weight: 700; text-decoration: underline; }
+#toast { position: fixed; z-index: 3; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; bottom: calc(94px + var(--safe-bottom)); pointer-events: none; }
+.toast { position: relative; min-height: 54px; padding: 8px 10px 8px 16px; display: flex; align-items: center; gap: 12px; font-weight: 600; pointer-events: auto; animation: toast var(--time) linear both; }
+.toast > span:not(.tile) { flex: 1; }
+.toast .tile { flex: none; margin-left: -6px; padding: 5px 4px; background: var(--gold); line-height: 0; }
+.toast button { --t: var(--pick); flex: none; min-height: 44px; padding: 0 16px; color: var(--pickink); font: 700 1.1875rem/1 var(--pixel); }
+/* the time left to undo: a bamboo stick that gets shorter */
+.toast:has(.timer) { padding-bottom: 18px; }
+.timer { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: color-mix(in srgb, var(--stick) 35%, var(--page)); }
+.timer::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 3px), var(--stickdk) calc(10% - 3px) 10%), linear-gradient(color-mix(in srgb, var(--stick) 60%, #fff) 2px, var(--stick) 2px 5px, color-mix(in srgb, var(--stick) 70%, var(--stickdk)) 5px); animation: runout var(--time) linear both; }
 
 dialog { position: fixed; inset: auto 0 calc(8px + var(--safe-bottom)); width: min(480px, calc(100% - 16px)); max-width: none; max-height: none; margin: 0 auto; padding: 76px 0 0; border: 0; background: none; color: var(--ink); overflow: visible; }
 /* Only moves, never blurs: a live blur is redrawn on every frame and makes phones stutter. */
@@ -185,6 +192,8 @@ dialog::backdrop { background: rgba(20, 18, 30, .4); }
 .change svg { flex: none; }
 
 @keyframes hop { 50% { transform: translateY(-18px); } }
+@keyframes toast { 0% { transform: translateY(24px); opacity: 0; animation-timing-function: var(--glide); } 5%, 92% { transform: none; opacity: 1; } 92% { animation-timing-function: ease-in; } 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes runout { 92%, 100% { clip-path: inset(0 100% 0 0); } from { clip-path: inset(0); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { transform: translateY(60px); } }
 @media (min-width: 700px) { dialog { inset: 0; margin: auto; height: fit-content; } }
