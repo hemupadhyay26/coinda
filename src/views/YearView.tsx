@@ -4,7 +4,7 @@ import { CHALLENGES, nextSquare } from '../lib/challenges';
 
 interface Props { box: Box; today: string; onSquare: (i: number) => void }
 
-/** All 365 squares on one page, filled in order: 1, then 2, then 3. */
+/** All 365 squares on one page. The button offers the lowest empty one, and stays on it until it is filled. Any other can be tapped too. */
 export function YearView({ box, today, onSquare }: Props) {
   const { year } = CHALLENGES;
   const filled = new Set(box.saves.map((s) => s.i));
@@ -21,7 +21,7 @@ export function YearView({ box, today, onSquare }: Props) {
         {year.values.map((value, i) => {
           const on = filled.has(i);
           return (
-            <button key={i} data-i={i} className={`cell px ${on ? 'in' : i === next ? 'now' : 'later'}`} aria-label={`${rs(value)}, ${on ? 'saved' : i === next ? 'next' : 'later'}`} onClick={() => onSquare(i)}>
+            <button key={i} data-i={i} className={`cell px ${on ? 'in' : i === next ? 'now' : value > 200 ? 'n500' : value > 100 ? 'n200' : 'n100'}`} aria-label={`${rs(value)}, ${on ? 'saved' : i === next ? 'next' : 'not saved yet'}`} onClick={() => onSquare(i)}>
               {on ? <svg width="48" height="36" viewBox="0 0 12 9" shapeRendering="crispEdges" aria-hidden="true"><use href="#face" /></svg> : rs(value)}
             </button>
           );

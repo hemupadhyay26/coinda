@@ -42,7 +42,7 @@ export function Scene({ challenge, box, now, fed }: Props) {
       <Art art={ART.scene} width="907" height="390" viewBox="-42 0 200 86" className="land" aria-hidden="true" />
       <div className="front" />
       <div className="words">
-        <div id="day">{!box ? '' : day > days ? `Day ${day}` : `Day ${day} of ${days}`}</div>
+        <div id="day">{!box ? '' : challenge?.id === 'year' ? `${box.saves.length} of ${days} done` : day > days ? `Day ${day}` : `Day ${day} of ${days}`}</div>
         {box
           ? <h1 id="total" aria-label={rs(total)}><Rupee />{rs(total).slice(1)}</h1>
           : <h1 id="total" className="name">Coinda</h1>}

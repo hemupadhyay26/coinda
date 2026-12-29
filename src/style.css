@@ -150,7 +150,6 @@ input[type=time] { min-height: 48px; width: calc(100% - 6px); padding: 0 16px; b
 .btn.next { margin: 14px 3px 24px; }
 .next span { font: 700 1.25rem/1 Inter, -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", sans-serif; }
 .cell.now { --t: var(--pick); color: var(--pickink); }
-.cell.later { color: color-mix(in srgb, var(--ink) 70%, var(--page)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 18%, var(--page)); }
 
 /* menu */
 .menu { max-width: 458px; margin: 0 auto; display: grid; gap: 12px; text-align: center; }
