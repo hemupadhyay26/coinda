@@ -177,11 +177,9 @@ describe('Coinda', () => {
     await user.click(square(199));
     await user.click(button('Yes, I Put It In'));
     expect(total()).toBe('₹201');
-    expect(screen.getByText('Next is ₹2.')).toBeTruthy();
-
-    await user.click(square(1)); // more than one a day is fine
+    await user.click(button('Put In ₹2')); // still there after saving today
     await user.click(button('Yes, I Put It In'));
-    expect(screen.getByText('Next is ₹3.')).toBeTruthy();
+    expect(button('Put In ₹3')).toBeTruthy();
     expect(year().box.saves.map((s: { i: number }) => s.i)).toEqual([0, 199, 1]);
   });
 

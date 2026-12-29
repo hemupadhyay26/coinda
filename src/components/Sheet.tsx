@@ -32,7 +32,8 @@ export function Sheet({ content, onClose }: { content: SheetContent | null; onCl
   const go = <button key="go" className={careful ? 'btn quiet px' : 'btn main px'} onClick={() => { dialog.current?.close(); onYes?.(); }}>{yes}</button>;
   const stay = no !== null && <button key="stay" className={careful ? 'btn go px' : 'btn quiet px'} onClick={() => dialog.current?.close()}>{no}</button>;
   return (
-    <dialog id="sheet" ref={dialog} role={careful ? 'alertdialog' : 'dialog'} aria-labelledby="sheet-title" onClick={onBackdrop} onClose={onClose}>
+    // "close" arrives late: by then the next pop-up may already be open, and must stay.
+    <dialog id="sheet" ref={dialog} role={careful ? 'alertdialog' : 'dialog'} aria-labelledby="sheet-title" onClick={onBackdrop} onClose={() => { if (!dialog.current?.open) onClose(); }}>
       {content && (
         <>
           <div className="peek" aria-hidden="true"><Art art={careful ? ART.serious : ART.happy} width="128" height="128" viewBox="0 0 32 32" aria-hidden="true" /></div>

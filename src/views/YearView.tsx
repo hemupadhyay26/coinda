@@ -4,7 +4,7 @@ import { CHALLENGES, nextSquare } from '../lib/challenges';
 
 interface Props { box: Box; today: string; onSquare: (i: number) => void }
 
-/** All 365 squares on one page. The button offers the lowest empty one, and stays on it until it is filled. Any other can be tapped too. */
+/** All 365 squares on one page. The button is always there: it offers the lowest empty one, and moves on when that is filled. Any other can be tapped too. */
 export function YearView({ box, today, onSquare }: Props) {
   const { year } = CHALLENGES;
   const filled = new Set(box.saves.map((s) => s.i));
@@ -13,10 +13,10 @@ export function YearView({ box, today, onSquare }: Props) {
   return (
     <div className="wrap">
       <Progress challenge={year} saves={box.saves} />
-      <h2>{done ? 'All done for today' : 'What goes in today?'}</h2>
-      {done
-        ? <p className="soft next">{`Next is ${rs(year.values[next])}.`}</p>
-        : <button className="btn main px next" onClick={() => onSquare(next)}>Put In <span>{rs(year.values[next])}</span></button>}
+      <h2>{done ? 'What goes in next?' : 'What goes in today?'}</h2>
+      <div className="next">
+        <button className="btn main px" onClick={() => onSquare(next)}>Put In <span>{rs(year.values[next])}</span></button>
+      </div>
       <div className="grid">
         {year.values.map((value, i) => {
           const on = filled.has(i);
