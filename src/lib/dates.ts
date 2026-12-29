@@ -22,19 +22,3 @@ export function timeName(hour: number): TimeOfDay {
   if (hour < 18) return 'afternoon';
   return 'evening';
 }
-
-/** The date of a day: day 1 is the start itself. */
-export const dateOfDay = (start: string, day: number) => new Date(utc(start) + (day - 1) * 864e5).toISOString().slice(0, 10);
-
-/** A calendar month, and which days of the challenge fall in it. */
-export interface Month { name: string; full: string; days: number[] }
-export function monthsOf(start: string, count: number): Month[] {
-  const months = new Map<string, Month>();
-  for (let day = 1; day <= count; day++) {
-    const date = dateOfDay(start, day);
-    const key = date.slice(0, 7);
-    if (!months.has(key)) months.set(key, { name: format(date, { month: 'short' }), full: format(date, { month: 'long', year: 'numeric' }), days: [] });
-    months.get(key)!.days.push(day);
-  }
-  return [...months.values()];
-}

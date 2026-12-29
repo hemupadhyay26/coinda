@@ -2,8 +2,7 @@ import { ART } from '../art';
 import { Art } from '../components/Art';
 import { Tower } from '../components/Tower';
 import { rs, type Box } from '../lib/box';
-import { CHALLENGES, isFull, totalOf, type Boxes, type Challenge, type ChallengeId } from '../lib/challenges';
-import { dayNo } from '../lib/dates';
+import { CHALLENGES, isFull, nextSquare, totalOf, type Boxes, type Challenge, type ChallengeId } from '../lib/challenges';
 import { isApple, useInstall } from '../lib/install';
 
 interface Props {
@@ -18,12 +17,8 @@ interface Props {
 function status(challenge: Challenge, box: Box | null, today: string) {
   if (!box) return 'Tap to start';
   if (isFull(challenge, box)) return 'Box is full!';
-  const day = dayNo(box.start, today);
-  if (challenge.id === 'year') {
-    if (day > 365) return 'A few days left to fill';
-    return box.saves.some((s) => s.i === day - 1) ? 'Done for today' : `Today: ${rs(day)}`;
-  }
-  return box.saves.some((s) => s.date === today) ? 'Done for today' : 'Nothing in yet today';
+  if (box.saves.some((s) => s.date === today)) return 'Done for today';
+  return challenge.id === 'year' ? `Next: ${rs(challenge.values[nextSquare(challenge, box)])}` : 'Nothing in yet today';
 }
 
 /** The first page: pick a challenge. Both can run at the same time. */

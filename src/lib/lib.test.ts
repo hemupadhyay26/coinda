@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GOAL, VALUES } from './box';
-import { CHALLENGES, missedDays, piecesOf } from './challenges';
-import { dateOfDay, dayNo, monthsOf, timeName } from './dates';
+import { CHALLENGES, nextSquare, piecesOf } from './challenges';
+import { dayNo, timeName } from './dates';
 import { reminderFile } from './files';
 import { KEYS, backupText, clean, load, parseBackup } from './storage';
 
@@ -48,18 +48,11 @@ describe('the saved record', () => {
 describe('the year challenge', () => {
   const { values, goal } = CHALLENGES.year;
   // Saved boxes remember squares by position here too.
-  it('asks for the number of the day', () => expect([values.length, values[0], values[1], values[2], values[364], goal]).toEqual([365, 1, 2, 3, 365, 66795]));
+  it('goes from 1 to 365', () => expect([values.length, values[0], values[1], values[2], values[364], goal]).toEqual([365, 1, 2, 3, 365, 66795]));
   it('splits an amount into notes and coins', () => expect([piecesOf(12), piecesOf(365)]).toEqual([[10, 2], [200, 100, 50, 10, 5]]));
-  it('knows the missed days, but not today', () => {
-    const box = { start: '2026-12-28', saves: [{ i: 1, date: '2026-12-29' }] };
-    expect(missedDays(box, '2026-12-31')).toEqual([1, 3]);
-    expect(missedDays(box, '2026-12-28')).toEqual([]);
-  });
-  it('puts every day in its month', () => {
-    const months = monthsOf('2026-12-29', 365);
-    expect(months.map((m) => m.days.length)).toEqual([3, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 28]);
-    expect(months.flatMap((m) => m.days)).toEqual([...values]);
-    expect([dateOfDay('2026-12-29', 1), dateOfDay('2026-12-29', 365)]).toEqual(['2026-12-29', '2027-12-28']);
+  it('knows which square is next, also after one is taken out', () => {
+    const box = (...squares: number[]) => ({ start: '2026-12-28', saves: squares.map((i) => ({ i, date: '2026-12-29' })) });
+    expect([nextSquare(CHALLENGES.year, box()), nextSquare(CHALLENGES.year, box(0, 1)), nextSquare(CHALLENGES.year, box(0, 2))]).toEqual([0, 2, 1]);
   });
 });
 

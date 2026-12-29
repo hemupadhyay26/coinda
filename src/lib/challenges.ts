@@ -1,5 +1,4 @@
 import { GOAL, VALUES, rs, type Box, type Save } from './box';
-import { dayNo } from './dates';
 
 export type ChallengeId = 'lakh' | 'year';
 
@@ -16,7 +15,7 @@ export interface Challenge {
   how: string;
 }
 
-// 1 rupee on day 1, 2 on day 2, up to 365 on day 365.
+// 1 rupee first, then 2, up to 365.
 const YEAR = Array.from({ length: 365 }, (_, i) => i + 1);
 const YEAR_GOAL = YEAR.reduce((a, b) => a + b, 0);
 
@@ -29,7 +28,7 @@ export const CHALLENGES: Record<ChallengeId, Challenge> = {
   year: {
     id: 'year', name: 'One Year', values: YEAR, goal: YEAR_GOAL, days: 365,
     title: 'Save a little every day for a year',
-    how: `Each day has its own amount: ₹1 on day 1, ₹2 on day 2, up to ₹365. Together they make ${rs(YEAR_GOAL)}.`,
+    how: `Put in ₹1 first, then ₹2, then ₹3, up to ₹365. Together they make ${rs(YEAR_GOAL)}.`,
   },
 };
 
@@ -39,10 +38,10 @@ export type Boxes = Record<ChallengeId, Box | null>;
 export const totalOf = (challenge: Challenge, saves: Save[]) => saves.reduce((total, s) => total + challenge.values[s.i], 0);
 export const isFull = (challenge: Challenge, box: Box | null) => box?.saves.length === challenge.values.length;
 
-/** Days of the year challenge that have passed without money. */
-export function missedDays(box: Box, today: string): number[] {
+/** The first square that is still empty. One Year is filled in this order. */
+export function nextSquare(challenge: Challenge, box: Box): number {
   const filled = new Set(box.saves.map((s) => s.i));
-  return YEAR.slice(0, Math.min(365, dayNo(box.start, today) - 1)).filter((day) => !filled.has(day - 1));
+  return challenge.values.findIndex((_, i) => !filled.has(i));
 }
 
 /** The fewest notes and coins that make an amount: 12 is a 10 and a 2. */
