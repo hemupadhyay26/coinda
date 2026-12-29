@@ -1,5 +1,6 @@
-import type { Data } from './box';
+import type { Boxes } from './challenges';
 import { dayNo, today, ymd } from './dates';
+import { backupText } from './storage';
 
 type Given = 'shared' | 'saved' | false;
 
@@ -24,17 +25,17 @@ async function giveFile(name: string, type: string, content: BlobPart, share = t
   return 'saved';
 }
 
-export const giveBackup = (data: Data) => giveFile(`coinda-${today()}.json`, 'application/json', JSON.stringify(data));
+export const giveBackup = (boxes: Boxes) => giveFile(`coinda-${today()}.json`, 'application/json', backupText(boxes));
 
 export const givePicture = (picture: Blob, share: boolean) => giveFile('coinda-box-full.png', 'image/png', picture, share);
 
-/** A calendar file with a daily reminder until day 100. time is "HH:MM". */
-export function reminderFile(time: string, start: string | null, now = new Date()): string {
-  const left = start ? Math.max(1, 101 - dayNo(start, ymd(now))) : 100;
+/** A calendar file with a daily reminder until the last day. time is "HH:MM". */
+export function reminderFile(time: string, start: string | null, days = 100, now = new Date()): string {
+  const left = start ? Math.max(1, days + 1 - dayNo(start, ymd(now))) : days;
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coinda//EN', 'BEGIN:VEVENT', `UID:coinda-${now.getTime()}@reminder`,
     `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${ymd(now).replace(/-/g, '')}T${time.replace(':', '')}00`,
     'DURATION:PT5M', `RRULE:FREQ=DAILY;COUNT=${left}`, 'SUMMARY:Put money in my Coinda box',
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Put money in my Coinda box', 'TRIGGER:PT0M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
-export const giveReminder = (time: string, start: string | null) => giveFile('coinda-reminder.ics', 'text/calendar', reminderFile(time, start));
+export const giveReminder = (time: string, start: string | null, days = 100) => giveFile('coinda-reminder.ics', 'text/calendar', reminderFile(time, start, days));

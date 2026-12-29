@@ -1,12 +1,15 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ART } from '../art';
-import { GOAL, rs, sum, type Box } from '../lib/box';
+import { rs, type Box } from '../lib/box';
+import { isFull, totalOf, type Challenge } from '../lib/challenges';
 import { dayNo, timeName, ymd } from '../lib/dates';
 import { useDark } from '../lib/useDark';
 import { Art } from './Art';
 import { Rupee } from './Rupee';
 
 interface Props {
+  /** The open challenge, or null on the menu. */
+  challenge: Challenge | null;
   box: Box | null;
   now: Date;
   /** The amount just put in, while Coinda celebrates it. */
@@ -14,12 +17,14 @@ interface Props {
 }
 
 /** The sky, the panda in its box, and the total. */
-export function Scene({ box, now, fed }: Props) {
+export function Scene({ challenge, box, now, fed }: Props) {
   const top = useRef<HTMLElement>(null);
   const dark = useDark();
   const time = timeName(now.getHours());
-  const total = box ? sum(box.saves) : 0;
-  const full = box?.saves.length === 100;
+  const total = challenge && box ? totalOf(challenge, box.saves) : 0;
+  const goal = challenge?.goal ?? 1;
+  const days = challenge?.days ?? 0;
+  const full = challenge !== null && isFull(challenge, box);
   const day = box ? dayNo(box.start, ymd(now)) : 0;
 
   // The sky follows the clock. Everything else follows the phone's light or dark setting.
@@ -29,14 +34,15 @@ export function Scene({ box, now, fed }: Props) {
     if (meta && top.current) meta.content = getComputedStyle(top.current).getPropertyValue('--sky').trim();
   }, [time, dark]);
 
-  const say = full ? 'We did it!' : fed ? `Yum! +${rs(fed)}` : !total ? 'Feed me!' : `${rs(GOAL - total)} to go`;
-  const rise = Math.round(8 * Math.pow(1 - total / GOAL, 1.6) - 3) * 6;
+  const say = !challenge ? 'Pick one!' : full ? 'We did it!' : fed ? `Yum! +${rs(fed)}` : !total ? 'Feed me!' : `${rs(goal - total)} to go`;
+  // On the menu Coinda looks out of the box.
+  const rise = challenge ? Math.round(8 * Math.pow(1 - total / goal, 1.6) - 3) * 6 : -12;
   return (
     <header id="top" ref={top} data-time={time} className={full || fed > 0 ? 'party' : undefined}>
       <Art art={ART.scene} width="907" height="390" viewBox="-42 0 200 86" className="land" aria-hidden="true" />
       <div className="front" />
       <div className="words">
-        <div id="day">{!box ? '' : day > 100 ? `Day ${day}` : `Day ${day} of 100`}</div>
+        <div id="day">{!box ? '' : day > days ? `Day ${day}` : `Day ${day} of ${days}`}</div>
         {box
           ? <h1 id="total" aria-label={rs(total)}><Rupee />{rs(total).slice(1)}</h1>
           : <h1 id="total" className="name">Coinda</h1>}

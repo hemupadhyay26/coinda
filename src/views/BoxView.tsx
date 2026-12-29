@@ -1,6 +1,7 @@
 import { AmountBar } from '../components/AmountBar';
 import { Progress } from '../components/Progress';
 import { VALUES, noteOf, rs, type Box } from '../lib/box';
+import { CHALLENGES } from '../lib/challenges';
 
 interface Props {
   box: Box;
@@ -16,7 +17,7 @@ export function BoxView({ box, today, filter, onFilter, onSquare }: Props) {
   const filled = new Set(saves.map((s) => s.i));
   return (
     <div className="wrap">
-      <Progress saves={saves} />
+      <Progress challenge={CHALLENGES.lakh} saves={saves} />
       <h2>{saves.some((s) => s.date === today) ? 'All done for today' : 'What goes in today?'}</h2>
       <AmountBar amount={filter} onChange={onFilter} />
       <div className="grid">
