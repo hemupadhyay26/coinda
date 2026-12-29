@@ -6,9 +6,9 @@ import { Sprites } from './components/Sprites';
 import { Tabs, type Tab } from './components/Tabs';
 import { Toast, type ToastMessage } from './components/Toast';
 import { noteOf, rs, type Box, type Save } from './lib/box';
-import { CHALLENGES, isFull, piecesOf, totalOf, type Boxes, type ChallengeId } from './lib/challenges';
+import { CHALLENGES, isFull, nextSquare, piecesOf, totalOf, type Boxes, type ChallengeId } from './lib/challenges';
 import { chime } from './lib/chime';
-import { dateOfDay, dayNo, nice, today, ymd } from './lib/dates';
+import { dayNo, nice, today, ymd } from './lib/dates';
 import { giveBackup, givePicture, giveReminder } from './lib/files';
 import { isApple } from './lib/install';
 import { IDS, KEYS, load, parseBackup, save } from './lib/storage';
@@ -145,19 +145,17 @@ export function App() {
       });
       return;
     }
-    const day = dayNo(box.start, today());
-    if (year && i + 1 > day) return toast(`${rs(value)} is for day ${i + 1}, ${nice(dateOfDay(box.start, i + 1))}`);
+    const next = nextSquare(challenge, box);
+    if (year && i !== next) return toast(`${rs(challenge.values[next])} goes in first`);
     const pieces = year ? piecesOf(value) : Array<number>(value / noteOf(value)).fill(noteOf(value));
     const after = `Your box will have ${rs(totalOf(challenge, box.saves) + value)}.`;
-    const about = year
-      ? `This is for day ${i + 1}, ${i + 1 === day ? 'today' : nice(dateOfDay(box.start, i + 1))}.`
-      : `That is ${pieces.length} ${pieces.length > 1 ? 'notes' : 'note'} of ${rs(pieces[0])}.`;
+    const about = year ? '' : `That is ${pieces.length} ${pieces.length > 1 ? 'notes' : 'note'} of ${rs(pieces[0])}. `;
     setSheet({
       title: `Put ${rs(value)} in the box?`,
       body: (
         <>
           <div className="notes" aria-hidden="true">{pieces.map((piece, k) => <div key={k} className={`px n${piece >= 500 ? 500 : piece >= 200 ? 200 : 100}`}>{rs(piece)}</div>)}</div>
-          <p>{`${about} ${after}`}</p>
+          <p>{about + after}</p>
         </>
       ),
       yes: 'Yes, I Put It In', onYes: () => putIn(i), no: 'Not Now',

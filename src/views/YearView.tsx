@@ -1,45 +1,28 @@
-import { useState } from 'react';
-import { MonthBar } from '../components/MonthBar';
 import { Progress } from '../components/Progress';
 import { rs, type Box } from '../lib/box';
-import { CHALLENGES, missedDays } from '../lib/challenges';
-import { dayNo, monthsOf } from '../lib/dates';
+import { CHALLENGES, nextSquare } from '../lib/challenges';
 
 interface Props { box: Box; today: string; onSquare: (i: number) => void }
 
-/** One square for each day of the year, a month at a time. */
+/** All 365 squares on one page, filled in order: 1, then 2, then 3. */
 export function YearView({ box, today, onSquare }: Props) {
-  const day = dayNo(box.start, today);
-  const months = monthsOf(box.start, 365);
-  const now = Math.max(0, months.findIndex((m) => m.days.includes(Math.min(day, 365))));
-  const [picked, setPicked] = useState<number | null>(null);
-  const month = picked ?? now;
+  const { year } = CHALLENGES;
   const filled = new Set(box.saves.map((s) => s.i));
-  const missed = missedDays(box, today);
-  const todo = day <= 365 && !filled.has(day - 1);
-
-  // Goes to the oldest missed day.
-  const catchUp = () => setPicked(months.findIndex((m) => m.days.includes(missed[0])));
+  const next = nextSquare(year, box);
+  const done = box.saves.some((s) => s.date === today);
   return (
     <div className="wrap">
-      <Progress challenge={CHALLENGES.year} saves={box.saves} />
-      <h2>{todo ? 'What goes in today?' : day <= 365 ? 'All done for today' : 'Fill the last days'}</h2>
-      {todo && <button className="btn main px today" onClick={() => onSquare(day - 1)}>Put In <span>{rs(day)}</span></button>}
-      {missed.length > 0 && (
-        <div className="row missed">
-          <span className="soft">{`${missed.length} missed ${missed.length > 1 ? 'days' : 'day'}, ${rs(missed.reduce((a, b) => a + b, 0))}`}</span>
-          <button className="quietlink" onClick={catchUp}>Catch Up</button>
-        </div>
-      )}
-      <MonthBar months={months} filled={filled} current={month} onChange={setPicked} />
+      <Progress challenge={year} saves={box.saves} />
+      <h2>{done ? 'All done for today' : 'What goes in today?'}</h2>
+      {done
+        ? <p className="soft next">{`Next is ${rs(year.values[next])}.`}</p>
+        : <button className="btn main px next" onClick={() => onSquare(next)}>Put In <span>{rs(year.values[next])}</span></button>}
       <div className="grid">
-        {months[month].days.map((d) => {
-          const on = filled.has(d - 1);
-          const kind = on ? 'in' : d === day ? 'now' : d < day ? 'n200' : 'later';
-          const state = on ? 'saved' : d === day ? 'today' : d < day ? 'missed' : 'not open yet';
+        {year.values.map((value, i) => {
+          const on = filled.has(i);
           return (
-            <button key={d} data-i={d - 1} className={`cell px ${kind}`} aria-label={`Day ${d}, ${rs(d)}, ${state}`} onClick={() => onSquare(d - 1)}>
-              {on ? <svg width="48" height="36" viewBox="0 0 12 9" shapeRendering="crispEdges" aria-hidden="true"><use href="#face" /></svg> : rs(d)}
+            <button key={i} data-i={i} className={`cell px ${on ? 'in' : i === next ? 'now' : 'later'}`} aria-label={`${rs(value)}, ${on ? 'saved' : i === next ? 'next' : 'later'}`} onClick={() => onSquare(i)}>
+              {on ? <svg width="48" height="36" viewBox="0 0 12 9" shapeRendering="crispEdges" aria-hidden="true"><use href="#face" /></svg> : rs(value)}
             </button>
           );
         })}

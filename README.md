@@ -1,6 +1,6 @@
 # Coinda
 
-Two savings challenges: ₹1 lakh in 100 days, or a year where day 1 is ₹1, day 2 is ₹2, up to ₹365.
+Two savings challenges: ₹1 lakh in 100 days, or a year of ₹1, then ₹2, then ₹3, up to ₹365.
 Put cash in a box at home, tick a square here. Both can run at the same time.
 A React app that installs on a phone and works offline. No backend, no login.
 

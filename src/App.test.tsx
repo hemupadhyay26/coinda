@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { VALUES } from './lib/box';
 import { chime } from './lib/chime';
-import { dateOfDay, today } from './lib/dates';
+import { today, ymd } from './lib/dates';
 import { givePicture } from './lib/files';
 import { KEYS } from './lib/storage';
 
@@ -17,6 +17,7 @@ beforeEach(() => { vi.mocked(chime).mockClear(); history.replaceState(null, '');
 const stored = () => JSON.parse(localStorage.getItem(KEYS.lakh)!);
 const button = (name: string) => screen.getByRole('button', { name });
 const total = () => screen.getByRole('heading', { level: 1 }).getAttribute('aria-label');
+const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
 const pick = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }));
 const year = () => JSON.parse(localStorage.getItem(KEYS.year)!);
 const square = (i: number) => document.querySelector<HTMLElement>(`[data-i="${i}"]`)!;
@@ -166,39 +167,29 @@ describe('Coinda', () => {
     expect(total()).toBe('₹1');
   });
 
-  it('opens a day of the year when it comes, and lets you catch up', async () => {
+  it('fills the year in order: 1, then 2, then 3', async () => {
     const user = userEvent.setup();
-    const start = dateOfDay(today(), -1); // today is day 3
-    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: [{ i: 0, date: start, h: 9 }] }, past: [] }));
+    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start: daysAgo(9), saves: [{ i: 0, date: daysAgo(9), h: 9 }] }, past: [] }));
     render(<App />);
-    await pick(/One Year.*Today: ₹3/);
-    expect(screen.getByText('1 missed day, ₹2')).toBeTruthy();
-    await user.click(button('Catch Up'));
-    await user.click(square(1));
-    await user.click(button('Yes, I Put It In'));
-    expect(screen.queryByText(/missed/)).toBeNull();
+    await pick(/One Year.*Next: ₹2/);
+    expect(document.querySelectorAll('.cell')).toHaveLength(365);
 
-    await user.click(button('Put In ₹3'));
+    await user.click(square(4));
+    expect(screen.getByText('₹2 goes in first')).toBeTruthy();
+    expect(year().box.saves).toHaveLength(1);
+
+    await user.click(button('Put In ₹2'));
+    await user.click(button('Yes, I Put It In'));
+    expect(screen.getByText('Next is ₹3.')).toBeTruthy();
+    await user.click(square(2)); // more than one a day is fine
     await user.click(button('Yes, I Put It In'));
     expect(total()).toBe('₹6');
-    expect(year().box.saves).toHaveLength(3);
-  });
-
-  it('keeps later days closed', async () => {
-    const user = userEvent.setup();
-    const start = dateOfDay(today(), -99); // day 101, so that this month has later days or the next one does
-    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: [] }, past: [] }));
-    render(<App />);
-    await pick(/One Year/);
-    await user.click(screen.getAllByRole('button', { name: /days saved$/ }).at(-1)!);
-    await user.click(square(364));
-    expect(screen.getByText(/₹365 is for day 365/)).toBeTruthy();
-    expect(year().box.saves).toEqual([]);
+    expect(year().box.saves.map((s: { i: number }) => s.i)).toEqual([0, 1, 2]);
   });
 
   it('shows the finish page for a full year', async () => {
-    const start = dateOfDay(today(), -363);
-    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: Array.from({ length: 365 }, (_, i) => ({ i, date: dateOfDay(start, i + 1), h: 20 })) }, past: [] }));
+    const start = daysAgo(364);
+    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: Array.from({ length: 365 }, (_, i) => ({ i, date: daysAgo(364 - i), h: 20 })) }, past: [] }));
     render(<App />);
     await pick(/One Year.*Box is full!/);
     expect(screen.getByRole('img', { name: /₹66,795 saved in 365 days/ })).toBeTruthy();
