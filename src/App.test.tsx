@@ -167,24 +167,22 @@ describe('Coinda', () => {
     expect(total()).toBe('₹1');
   });
 
-  it('fills the year in order: 1, then 2, then 3', async () => {
+  it('stays on the same number until it is filled, and takes any other', async () => {
     const user = userEvent.setup();
     localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start: daysAgo(9), saves: [{ i: 0, date: daysAgo(9), h: 9 }] }, past: [] }));
     render(<App />);
-    await pick(/One Year.*Next: ₹2/);
+    await pick(/One Year.*Next: ₹2/); // nine days passed, still 2
     expect(document.querySelectorAll('.cell')).toHaveLength(365);
 
-    await user.click(square(4));
-    expect(screen.getByText('₹2 goes in first')).toBeTruthy();
-    expect(year().box.saves).toHaveLength(1);
+    await user.click(square(199));
+    await user.click(button('Yes, I Put It In'));
+    expect(total()).toBe('₹201');
+    expect(screen.getByText('Next is ₹2.')).toBeTruthy();
 
-    await user.click(button('Put In ₹2'));
+    await user.click(square(1)); // more than one a day is fine
     await user.click(button('Yes, I Put It In'));
     expect(screen.getByText('Next is ₹3.')).toBeTruthy();
-    await user.click(square(2)); // more than one a day is fine
-    await user.click(button('Yes, I Put It In'));
-    expect(total()).toBe('₹6');
-    expect(year().box.saves.map((s: { i: number }) => s.i)).toEqual([0, 1, 2]);
+    expect(year().box.saves.map((s: { i: number }) => s.i)).toEqual([0, 199, 1]);
   });
 
   it('shows the finish page for a full year', async () => {

@@ -6,7 +6,7 @@ import { Sprites } from './components/Sprites';
 import { Tabs, type Tab } from './components/Tabs';
 import { Toast, type ToastMessage } from './components/Toast';
 import { noteOf, rs, type Box, type Save } from './lib/box';
-import { CHALLENGES, isFull, nextSquare, piecesOf, totalOf, type Boxes, type ChallengeId } from './lib/challenges';
+import { CHALLENGES, isFull, piecesOf, totalOf, type Boxes, type ChallengeId } from './lib/challenges';
 import { chime } from './lib/chime';
 import { dayNo, nice, today, ymd } from './lib/dates';
 import { giveBackup, givePicture, giveReminder } from './lib/files';
@@ -145,8 +145,6 @@ export function App() {
       });
       return;
     }
-    const next = nextSquare(challenge, box);
-    if (year && i !== next) return toast(`${rs(challenge.values[next])} goes in first`);
     const pieces = year ? piecesOf(value) : Array<number>(value / noteOf(value)).fill(noteOf(value));
     const after = `Your box will have ${rs(totalOf(challenge, box.saves) + value)}.`;
     const about = year ? '' : `That is ${pieces.length} ${pieces.length > 1 ? 'notes' : 'note'} of ${rs(pieces[0])}. `;

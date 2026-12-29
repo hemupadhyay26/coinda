@@ -28,7 +28,7 @@ export const CHALLENGES: Record<ChallengeId, Challenge> = {
   year: {
     id: 'year', name: 'One Year', values: YEAR, goal: YEAR_GOAL, days: 365,
     title: 'Save a little every day for a year',
-    how: `Put in ₹1 first, then ₹2, then ₹3, up to ₹365. Together they make ${rs(YEAR_GOAL)}.`,
+    how: `Start with ₹1, then ₹2, then ₹3, up to ₹365, or pick any other. Together they make ${rs(YEAR_GOAL)}.`,
   },
 };
 
@@ -38,7 +38,7 @@ export type Boxes = Record<ChallengeId, Box | null>;
 export const totalOf = (challenge: Challenge, saves: Save[]) => saves.reduce((total, s) => total + challenge.values[s.i], 0);
 export const isFull = (challenge: Challenge, box: Box | null) => box?.saves.length === challenge.values.length;
 
-/** The first square that is still empty. One Year is filled in this order. */
+/** The first square that is still empty. One Year offers it until it is filled, however many days pass. */
 export function nextSquare(challenge: Challenge, box: Box): number {
   const filled = new Set(box.saves.map((s) => s.i));
   return challenge.values.findIndex((_, i) => !filled.has(i));
