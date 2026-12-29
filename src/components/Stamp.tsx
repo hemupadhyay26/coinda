@@ -1,19 +1,13 @@
-import { VALUES, noteOf, type Save } from '../lib/box';
+import type { Save } from '../lib/box';
+import { towerOf, type Challenge } from '../lib/challenges';
 import { timeName } from '../lib/dates';
+import { Tower } from './Tower';
 
-/** The sky when it was saved, and a tower with one coin for each note. */
-export function Stamp({ save }: { save: Save }) {
-  const value = VALUES[save.i];
-  const coins = Math.ceil(value / 500);
-  const lean = (k: number) => (k % 2 ? 'lean' : undefined);
+/** The sky when it was saved, and a coin tower for the amount. */
+export function Stamp({ challenge, save }: { challenge: Challenge; save: Save }) {
   return (
     <div className="stamp px edge" data-time={timeName(save.h ?? 12)} aria-hidden="true">
-      <div className={`pile c${noteOf(value)}`}>
-        {Array.from({ length: coins }, (_, k) => (
-          <svg key={k} width="28" height="6" viewBox="0 0 14 3" shapeRendering="crispEdges" className={lean(k)} aria-hidden="true"><use href="#coin" /></svg>
-        ))}
-        <svg width="28" height="8" viewBox="0 0 14 4" shapeRendering="crispEdges" className={lean(coins - 1)} aria-hidden="true"><use href="#cointop" /></svg>
-      </div>
+      <Tower {...towerOf(challenge, challenge.values[save.i])} className="pile" />
     </div>
   );
 }

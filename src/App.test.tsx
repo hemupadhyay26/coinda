@@ -4,26 +4,29 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { VALUES } from './lib/box';
 import { chime } from './lib/chime';
-import { today } from './lib/dates';
+import { dateOfDay, today } from './lib/dates';
 import { givePicture } from './lib/files';
-import { KEY } from './lib/storage';
+import { KEYS } from './lib/storage';
 
 vi.mock('./lib/chime', () => ({ chime: vi.fn() }));
 // The test page cannot draw. The picture itself is checked in a real browser.
 vi.mock('./lib/card', async (real) => ({ ...await real(), drawCard: vi.fn(), cardFonts: () => Promise.resolve([]), cardFile: () => Promise.resolve(new Blob(['x'], { type: 'image/png' })) }));
 vi.mock('./lib/files', async (real) => ({ ...await real(), givePicture: vi.fn(() => Promise.resolve('saved')) }));
-beforeEach(() => vi.mocked(chime).mockClear());
+beforeEach(() => { vi.mocked(chime).mockClear(); history.replaceState(null, ''); });
 
-const stored = () => JSON.parse(localStorage.getItem(KEY)!);
+const stored = () => JSON.parse(localStorage.getItem(KEYS.lakh)!);
 const button = (name: string) => screen.getByRole('button', { name });
 const total = () => screen.getByRole('heading', { level: 1 }).getAttribute('aria-label');
+const pick = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }));
+const year = () => JSON.parse(localStorage.getItem(KEYS.year)!);
 const square = (i: number) => document.querySelector<HTMLElement>(`[data-i="${i}"]`)!;
-const put = (box: object) => localStorage.setItem(KEY, JSON.stringify({ v: 1, box, past: [] }));
+const put = (box: object) => localStorage.setItem(KEYS.lakh, JSON.stringify({ v: 1, box, past: [] }));
 
 describe('Coinda', () => {
   it('starts a box, puts money in and undoes it', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await pick(/Hundred Days/);
     expect(document.body.classList.contains('start')).toBe(true);
     await user.click(button('Start My Box'));
     expect(document.body.classList.contains('start')).toBe(false);
@@ -47,6 +50,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [] });
     render(<App />);
+    await pick(/Hundred Days/);
     await user.click(button('₹1,500'));
     const shown = [...document.querySelectorAll('.cell')].map((cell) => cell.textContent);
     expect(shown).toEqual(Array(26).fill('₹1,500'));
@@ -58,6 +62,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [] });
     render(<App />);
+    await pick(/Hundred Days/);
     await user.click(square(5));
     await user.click(button('Not Now'));
     expect(stored().box.saves).toEqual([]);
@@ -67,6 +72,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [{ i: 7, date: today(), h: 9 }, { i: 8, date: today(), h: 9 }] });
     render(<App />);
+    await pick(/Hundred Days/);
     await user.click(square(7));
     await user.click(button('Take It Out'));
     expect(stored().box.saves.map((s: { i: number }) => s.i)).toEqual([8]);
@@ -76,6 +82,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: [{ i: 0, date: today(), h: 9 }] });
     render(<App />);
+    await pick(/Hundred Days/);
     await user.click(button('History'));
     await user.click(button('Start Again'));
     await user.click(button('Keep Going'));
@@ -99,6 +106,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: VALUES.map((_, i) => ({ i, date: today(), h: 9 })) });
     render(<App />);
+    await pick(/Hundred Days/);
     expect(total()).toBe('₹1,00,000');
     expect(screen.getByText('We did it!')).toBeTruthy();
     await user.click(button('Start New Box'));
@@ -111,6 +119,7 @@ describe('Coinda', () => {
     const user = userEvent.setup();
     put({ start: today(), saves: VALUES.slice(1).map((_, i) => ({ i: i + 1, date: today(), h: 9 })) });
     render(<App />);
+    await pick(/Hundred Days/);
     await user.click(square(0));
     await user.click(button('Yes, I Put It In'));
     expect(document.body.classList.contains('done')).toBe(true);
@@ -135,5 +144,63 @@ describe('Coinda', () => {
     await screen.findByText('That file is not a savings box backup.');
     await user.upload(picker, new File([JSON.stringify({ v: 1, box: { start: '2026-12-01', saves: [{ i: 0, date: '2026-12-01' }] }, past: [] })], 'b.json'));
     await waitFor(() => expect(stored().box.start).toBe('2026-12-01'));
+  });
+
+  it('runs both challenges at once, each with its own record', async () => {
+    const user = userEvent.setup();
+    put({ start: today(), saves: [{ i: 0, date: today(), h: 9 }] });
+    const before = localStorage.getItem(KEYS.lakh);
+    render(<App />);
+    expect(screen.getByRole('button', { name: /Hundred Days.*₹100 of ₹1,00,000.*Done for today/ })).toBeTruthy();
+    await pick(/One Year.*₹66,795 in 365 days/);
+    await user.click(button('Start My Box'));
+    await user.click(button('Put In ₹1'));
+    await user.click(button('Yes, I Put It In'));
+    expect(total()).toBe('₹1');
+    expect(year().box.saves).toMatchObject([{ i: 0, date: today() }]);
+    expect(localStorage.getItem(KEYS.lakh)).toBe(before);
+
+    await user.click(button('Menu'));
+    await screen.findByText('Pick your challenge');
+    await pick(/One Year.*₹1 of ₹66,795.*Done for today/);
+    expect(total()).toBe('₹1');
+  });
+
+  it('opens a day of the year when it comes, and lets you catch up', async () => {
+    const user = userEvent.setup();
+    const start = dateOfDay(today(), -1); // today is day 3
+    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: [{ i: 0, date: start, h: 9 }] }, past: [] }));
+    render(<App />);
+    await pick(/One Year.*Today: ₹3/);
+    expect(screen.getByText('1 missed day, ₹2')).toBeTruthy();
+    await user.click(button('Catch Up'));
+    await user.click(square(1));
+    await user.click(button('Yes, I Put It In'));
+    expect(screen.queryByText(/missed/)).toBeNull();
+
+    await user.click(button('Put In ₹3'));
+    await user.click(button('Yes, I Put It In'));
+    expect(total()).toBe('₹6');
+    expect(year().box.saves).toHaveLength(3);
+  });
+
+  it('keeps later days closed', async () => {
+    const user = userEvent.setup();
+    const start = dateOfDay(today(), -99); // day 101, so that this month has later days or the next one does
+    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: [] }, past: [] }));
+    render(<App />);
+    await pick(/One Year/);
+    await user.click(screen.getAllByRole('button', { name: /days saved$/ }).at(-1)!);
+    await user.click(square(364));
+    expect(screen.getByText(/₹365 is for day 365/)).toBeTruthy();
+    expect(year().box.saves).toEqual([]);
+  });
+
+  it('shows the finish page for a full year', async () => {
+    const start = dateOfDay(today(), -363);
+    localStorage.setItem(KEYS.year, JSON.stringify({ v: 1, box: { start, saves: Array.from({ length: 365 }, (_, i) => ({ i, date: dateOfDay(start, i + 1), h: 20 })) }, past: [] }));
+    render(<App />);
+    await pick(/One Year.*Box is full!/);
+    expect(screen.getByRole('img', { name: /₹66,795 saved in 365 days/ })).toBeTruthy();
   });
 });

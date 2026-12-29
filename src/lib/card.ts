@@ -1,5 +1,6 @@
 import { ART } from '../art';
-import { GOAL, rs, type Box } from './box';
+import { rs, type Box } from './box';
+import type { Challenge } from './challenges';
 import { dayNo, timeName, type TimeOfDay } from './dates';
 
 // The picture people share when the box is full. 1080 by 1920 is the size of an Instagram story.
@@ -17,7 +18,7 @@ const LITTLE_SUN: Record<TimeOfDay, [number, number]> = { dawn: [1, 5], morning:
 /** The time the last square was filled gives the picture its sky. */
 export const cardTime = (box: Box) => timeName(box.saves.at(-1)?.h ?? 12);
 
-export function drawCard(canvas: HTMLCanvasElement, box: Box) {
+export function drawCard(canvas: HTMLCanvasElement, challenge: Challenge, box: Box) {
   const c = canvas.getContext('2d');
   const last = box.saves.at(-1);
   if (!c || !last) return;
@@ -75,7 +76,7 @@ export function drawCard(canvas: HTMLCanvasElement, box: Box) {
   for (let i = 0; i < 26; i++) block('var(--leafdk)', Math.floor(((i * 397) % 1080) / 12) * 12, 960 + i * 37, 48, 12);
 
   words('My box is full!', 282, `700 92px ${PIXEL}`);
-  const amount = rs(GOAL).slice(1);
+  const amount = rs(challenge.goal).slice(1);
   c.font = `80px ${NUMBERS}`;
   const wide = c.measureText(amount).width;
   const left = (width - wide - 84) / 2;
@@ -93,20 +94,26 @@ export function drawCard(canvas: HTMLCanvasElement, box: Box) {
   art(ART.panda, 540 - 16 * 12, 540, 12);
   art(ART.box, 540 - 16 * 12, 552, 12);
 
-  // One little sky for each saving, in the order it went in.
-  const P = 5, STEP = 54, side = STEP * 10 - 4;
-  const gx = (width - side) / 2, gy = 968;
-  panel(gx - 28, gy - 28, side + 56, side + 110);
+  // One little sky for each saving, in the order it went in. A year needs smaller squares: 20 in a row.
+  const year = box.saves.length > 100;
+  const cols = year ? 20 : 10, step = year ? 27 : 54, tile = step - (year ? 3 : 4);
+  const side = step * cols - (step - tile);
+  const rows = Math.ceil(box.saves.length / cols), over = box.saves.length % cols;
+  const gx = (width - side) / 2, gy = 968 + (536 - (rows * step - (step - tile))) / 2;
+  panel(gx - 28, 940, side + 56, 646);
   box.saves.forEach((save, k) => {
     const at = timeName(save.h ?? 12);
-    const x = gx + (k % 10) * STEP, y = gy + Math.floor(k / 10) * STEP;
+    const row = Math.floor(k / cols);
+    // The last row may be short: it stands in the middle.
+    const x = gx + (k % cols) * step + (over && row === rows - 1 ? (cols - over) * step / 2 : 0), y = gy + row * step;
     const [sx, sy] = LITTLE_SUN[at];
-    const dot = (fill: string, px: number, py: number, w: number, h: number) => block(fill, x + px * P, y + py * P, w * P, h * P, at);
+    const px = (n: number) => Math.round(n * tile / 10);
+    const dot = (fill: string, dx: number, dy: number, w: number, h: number) => block(fill, Math.round(x) + px(dx), Math.round(y) + px(dy), px(dx + w) - px(dx), px(dy + h) - px(dy), at);
     dot('var(--sky)', 0, 0, 10, 10);
     if (at === 'night') { dot('var(--moon)', sx + 1, sy, 1, 1); dot('var(--moon)', sx, sy + 1, 1, 2); dot('var(--moon)', sx + 1, sy + 3, 2, 1); dot('var(--moon)', sx + 3, sy + 2, 1, 1); dot('var(--moon)', 2, 3, 1, 1); } else dot('var(--sun)', sx, sy, 3, 3);
     dot('var(--leaf)', 0, 8, 10, 2);
   });
-  words('Each square is the sky when I saved', gy + side + 54, `600 31px ${PLAIN}`);
+  words('Each square is the sky when I saved', 1558, `600 31px ${PLAIN}`);
 
   // An invitation, so friends know where to start.
   c.font = `700 46px ${PIXEL}`;

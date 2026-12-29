@@ -49,7 +49,9 @@ svg { display: block; }
 @media (prefers-contrast: more) { .glass, .glass.thick { background: var(--page); border: 1px solid var(--ink); } }
 
 /* ---------- the scene ---------- */
-#app { max-width: 720px; margin: 0 auto; }
+#app { position: relative; max-width: 720px; margin: 0 auto; }
+/* back to all challenges: apart from the tabs, which stay inside one challenge */
+#menu { position: absolute; z-index: 2; margin: 0; top: calc(11px + var(--safe-top)); left: max(15px, env(safe-area-inset-left, 0px)); width: 44px; height: 44px; padding: 0; display: grid; place-content: center; }
 #top { position: relative; height: calc(416px + var(--safe-top)); overflow: hidden; background: var(--sky); color: var(--ink); text-align: center; transition: background-color 1.2s; }
 #top .land { position: absolute; left: 50%; bottom: 26px; margin-left: -413px; }
 #top .land path { transition: fill 1.2s; }
@@ -94,7 +96,7 @@ svg { display: block; }
 
 /* amount picker: a dry bamboo shelf from edge to edge. Each joint has an amount, with its coins standing on top. */
 .amounts { --side: max(19px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); position: sticky; top: 0; z-index: 2; margin: 4px calc(-1 * var(--side)) 20px; padding-top: calc(4px + var(--safe-top)); background: var(--page); box-shadow: 0 10px 10px -8px rgba(20, 18, 30, .35); }
-.amounts > div { display: grid; grid-template-columns: repeat(7, minmax(max-content, 1fr)); padding-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.amounts > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); padding-top: 8px; overflow-x: auto; scrollbar-width: none; }
 .amounts button { position: relative; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .amounts button > .icon { position: relative; z-index: 1; margin-bottom: -1px; transition: transform .2s var(--glide); }
 .amounts .joint { position: relative; align-self: stretch; padding: 1px 4px 0; min-height: 36px; display: grid; place-content: center; font-size: .8125rem; font-weight: 700; letter-spacing: -.4px;
@@ -102,6 +104,7 @@ svg { display: block; }
 /* the ring between two joints */
 .amounts button + button .joint::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 -2px; width: 4px; background: var(--stickdk); }
 .amounts .leaf { position: absolute; left: -9px; bottom: 35px; }
+.amounts button { min-width: 50px; }
 .amounts [aria-pressed=true] .icon { transform: translateY(-4px); }
 .amounts [aria-pressed=true] .joint { color: var(--pickink); background: linear-gradient(var(--pickdk) 3px, color-mix(in srgb, var(--pick) 60%, #fff) 3px 6px, var(--pick) 6px calc(100% - 7px), color-mix(in srgb, var(--pick) 70%, var(--pickdk)) calc(100% - 7px) calc(100% - 3px), var(--pickdk) calc(100% - 3px)); }
 .amounts :focus-visible { outline-offset: -3px; }
@@ -143,11 +146,29 @@ input[type=time] { min-height: 48px; width: calc(100% - 6px); padding: 0 16px; b
 .hero { max-width: 420px; margin: 0 auto 32px; display: grid; justify-items: center; gap: 14px; text-align: center; }
 .hero h2 { font-size: 2rem; line-height: 1.1; text-wrap: balance; }
 
+/* year: each day has its own square */
+.today { margin-top: 14px; }
+.today span { font: 700 1.25rem/1 Inter, -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", sans-serif; }
+.missed { min-height: 44px; margin-top: 6px; }
+.cell.now { --t: var(--pick); color: var(--pickink); }
+.cell.later { color: color-mix(in srgb, var(--ink) 70%, var(--page)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 18%, var(--page)); }
+
+/* menu */
+.menu { max-width: 458px; margin: 0 auto; display: grid; gap: 12px; text-align: center; }
+.menu .links { margin-top: -8px; }
+.pick { display: flex; align-items: center; gap: 14px; padding: 12px; text-align: left; }
+.pick .tile { flex: none; width: 76px; height: 76px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; background: linear-gradient(var(--sky) 62px, var(--leaf) 62px); }
+.pick .tower + .tower { margin-left: 2px; }
+.about { flex: 1; display: grid; gap: 3px; }
+.about b { font: 700 1.375rem/1.1 var(--pixel); }
+.meter { height: 8px; margin: 3px 0; background: color-mix(in srgb, var(--ink) 16%, var(--page)); }
+.meter i { display: block; height: 8px; min-width: 4px; background: color-mix(in srgb, var(--leaf) 55%, var(--ink)); }
+
 /* start page: everything in one view. The scene takes the room the card leaves. */
 .start { min-height: 100svh; }
 .start #app { min-height: 100svh; display: flex; flex-direction: column; }
 .start #top { flex: 1 0 calc(210px + var(--safe-top)); height: auto; }
-.start #view { flex: none; min-height: 0; padding: 26px 0 calc(10px + var(--safe-bottom)); }
+.start #view { flex: none; min-height: 0; padding: 26px 0 calc(14px + var(--safe-bottom)); }
 .start #day { display: none; }
 .start #top .words { top: calc(8px + var(--safe-top)); }
 .start #say { top: auto; bottom: 236px; }
@@ -157,13 +178,13 @@ input[type=time] { min-height: 48px; width: calc(100% - 6px); padding: 0 16px; b
 @media (max-height: 700px) { .start #say { display: none; } }
 @media (min-height: 800px) { .start #top .words { top: calc(9vh + var(--safe-top)); } }
 /* short phones: a smaller panda, so the name stays clear of its ears */
-@media (max-height: 620px) { .start .buddy { bottom: 34px; transform: scale(.6667); transform-origin: 50% 100%; } .start #total.name { font-size: 2.25rem; } }
+@media (max-height: 690px) { .start .buddy { bottom: 34px; transform: scale(.6667); transform-origin: 50% 100%; } .start #total.name { font-size: 2.25rem; } }
 
 /* finish page: the picture and its buttons in one view, clear of the tabs */
 .done #top { display: none; }
-.done #view { margin: 0; border-radius: 0; box-shadow: none; min-height: 100dvh; padding: calc(12px + var(--safe-top)) 0 calc(96px + var(--safe-bottom)); }
+.done #view { margin: 0; border-radius: 0; box-shadow: none; min-height: 100dvh; padding: calc(66px + var(--safe-top)) 0 calc(96px + var(--safe-bottom)); }
 .finish { position: relative; display: grid; justify-items: center; gap: 12px; padding: 3px 16px 0; overflow: hidden; }
-.finish canvas { display: block; height: auto; width: min(100%, calc((100svh - 241px - var(--safe-top) - var(--safe-bottom)) * .5625)); min-width: min(100%, 240px); outline: 3px solid var(--edge); animation: pop .5s var(--glide); }
+.finish canvas { display: block; height: auto; width: min(100%, calc((100svh - 295px - var(--safe-top) - var(--safe-bottom)) * .5625)); min-width: min(100%, 240px); outline: 3px solid var(--edge); animation: pop .5s var(--glide); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 420px; }
 .pair .btn { min-height: 54px; padding: 8px 6px; }
 .finish .links { margin-top: -4px; }
@@ -198,8 +219,8 @@ dialog::backdrop { background: rgba(20, 18, 30, .4); }
 .pop { border-radius: 36px; padding: 30px 23px 23px; display: grid; gap: 18px; max-height: calc(100dvh - 100px - var(--safe-top)); overflow: auto; }
 .pop h2 { font-size: 1.75rem; line-height: 1.1; }
 .pop.ask h2 { text-align: center; }
-.notes { display: flex; gap: 8px; }
-.notes div { flex: 0 1 72px; min-height: 42px; display: grid; place-items: center; font-weight: 700; }
+.notes { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes div { flex: 0 1 66px; min-height: 42px; display: grid; place-items: center; font-weight: 700; }
 .change { display: flex; align-items: center; gap: 10px; text-align: center; }
 .change > div { flex: 1; padding: 10px 6px; font-size: .9375rem; }
 .change b { display: block; font-size: 1.3125rem; }
